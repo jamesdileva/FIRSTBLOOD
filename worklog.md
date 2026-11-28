@@ -511,6 +511,24 @@ Result: **PASS (automated)**.
 
 ---
 
+## 044 · 2026-11-21 · Hades (Sprint 42, Phase 16 — Advanced Bosses)
+
+**Goal:** Resurrection/summon/phase mechanics — phase transitions cannot soft-lock and resurrection is deterministic; a multi-phase supernatural boss (roadmap Sprint 42).
+
+**Scope:** `hades.gd` (extends BossController) — a **three-phase poll** (the health fractions 66%/33%): each transition tints the body, multiplies the movement speed, and clears the attack cooldowns (the fresh cadence); the **resurrection** at the phase-3 crossing: the health drops to 1 (the near-death — the died never fires, the defeat never triggers), a timed 1.5 s invulnerable standing sequence (the dark→red tint), then the health restores to the phase-3 pool (45) and the phase 3 begins — ONCE per fight (the poll gates on the phase, never re-fires); the **soul-bolt** projectile attack (the Medusa-spit pattern, 3–9 m band); `hades.tscn` — the supernatural figure (a dark robe shell, a horned head — primitives), 140 HP, 2.8 m/s, 3 attacks (the claw, the soul-bolt, the phase-3 dark-burst); the roster entry 9; new `hades_check.gd` (the phases, the resurrection's determinism, the invulnerability window, the no-soft-lock, the natural defeat); smoke list; TUNING.md; playtesting.md.
+**Non-goals:** actual minion spawning (a spawn system is its own sprint), arena-wide fire zones, real robe/horn art, per-phase attack sets (the cooldown clears refresh the cadence instead).
+
+**Decisions (planned):**
+
+- **D-115 (the resurrection never crosses zero):** the phase-3 crossing drops the health to 1 (the near-death — the `died` signal never fires, the flow's defeat never triggers), holds a timed invulnerable standing sequence, then heals to the phase-3 pool. The resurrection is deterministic by construction: a fixed threshold crossing, a fixed duration, a fixed restore, gated ONCE per phase (the poll never re-fires).
+- **D-116 (the phases are a poll, not a state machine):** the phase transitions poll the health fraction after the super's dispatch (the D-068 pattern) — no new boss states, no dispatch changes; the phases change the tint, the speed, and the cadence (the cooldown clears), and the resurrection freezes via the override's early return. The soft-lock cannot happen: the sequence is timed, the invulnerability ends with it, and the boss returns to OBSERVE.
+
+**Verification (planned):** `hades_check.gd` — nine distinct roster entries; the real select path spawns HADES (140 HP, the phase 1); the phase 2 (the damage to ≤ 66% → the tint, the speed ×1.3); the phase 3 + the resurrection (the damage to ≤ 33% → the invulnerable standing sequence, the health 1 → 45, the phase 3, ONCE); a hit during the resurrection does nothing (the invulnerability); killing from the phase-3 pool → the natural DEFEAT (no soft-lock). Full sweep + gdUnit4 + frame-run.
+
+---
+
+---
+
 ---
 
 ---
