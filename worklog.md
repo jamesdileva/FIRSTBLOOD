@@ -572,6 +572,37 @@ Result: **PASS (automated)**.
 
 **Verification (planned):** `zeus_check.gd` — ten distinct roster entries; the real select path spawns ZEUS (125 HP, the phase-free single phase); the lightning volley: 3 markers telegraph → the bolts detonate → the player INSIDE a zone takes the strike damage, the player OUTSIDE takes nothing (the counter-play ✓); the volley's 3 zones ✓; the storm-claw punishes approach ✓. Full sweep + gdUnit4 + frame-run.
 
+**Implemented:** *(2026-11-21)*
+
+- `lightning_strike.gd` — `LightningStrike` (D-117): a telegraphed strike zone — the ground marker (the D-035 language: a yellow cylinder) shows the zone BEFORE the bolt lands (the counter-play: walk out); at the detonation: a shape query damages every hurtbox inside the zone through the honest `receive_damage` path (the primary included); the bolt flash (a tall white capsule from the sky) is the placeholder language; the strike despawns after the flash.
+- `zeus.gd` (extends BossController) — the `_push_payload` override spawns the volley's strikes at the telegraph's start: THREE zones (the player's position + two perpendicular flanks ±1.8 m — the arena-wide pressure); `zeus.tscn` — the storm figure (a tall steel-blue capsule, a glowing sigil — primitives), 125 HP, 2.6 m/s, 3 attacks: the lightning volley (12/strike, 3–12 m, the volley's shape), the storm-claw (16, melee, punishes approach), the static-burst (20 HEAVY, point-blank); the roster entry 10 ("Lightning marks the ground. Stand in it and the sky answers.").
+- `zeus_check.gd` (new): the volley's 3 zones, the stationary player takes the center strike (12), the walk-out counters it (no damage), the claw/burst punish approach, the natural defeat; smoke list +3 paths.
+
+**Verification:**
+
+- [x] Headless import — PASS, exit 0
+- [x] Zeus check — **PASS**: ten distinct entries; the real select path (nine rights → confirm) spawns ZEUS at 125 HP; the volley spawned 3 strike zones; the bolts landed on the stationary player (−12, the center strike); the walk-out player (perpendicular to the flank line) took NOTHING; the claw punished point-blank approach (−16); the static-burst punished lingering (−20); the 999 kill → the natural DEFEAT → VICTORY
+- [x] The first run's failure was the check's own walk-out direction: `move_forward` walks −Z — directly INTO the −Z flank's zone. The counter-walk: +X (perpendicular to the flank line — the flanks sit ±Z because the perpendicular is computed off the boss→player line). The flank geometry is correct; the walk-out direction was wrong
+- [x] Full sweep — **all 36 validation checks PASS**
+- [x] gdUnit4 — 24/24
+- [x] Frame-run — clean boot
+- [ ] Zeus *feel* (the volley's zone readability, the counter-walk's timing, the claw/burst pressure) — a headline item for the next batch playtest
+
+Result: **PASS (automated)**.
+
+**Harness lessons (this sprint):**
+
+- The volley's flank zones sit ±perpendicular to the boss→player line — the checks' walk-out must move perpendicular to the FLANK LINE, not toward/away from the boss (the boss-direction walk runs INTO a flank).
+- The defense check's block timing: marginal at +40 under sweep load (the swing ends at ~29 + the hit-stop shifts) — the dodge's proven timing (+20: inside the recovery, after the freeze) is the fix; 3/3 PASS after.
+
+**Known limitations:**
+
+- The strike's flash is a static white capsule; the real lightning bolt VFX is art-pass work.
+- The volley's flanks are ±1.8 m fixed — the flank spread doesn't adapt to the player's dodge habits.
+- The strikes damage the player faction only (the mask targets the player's hurtbox layer); multi-faction strikes await a second enemy.
+
+---
+
 ---
 
 ---

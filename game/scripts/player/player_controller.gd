@@ -214,9 +214,7 @@ func _has_set_effect(key: StringName) -> bool:
 	var sets := GearLibrary.active_sets(_equipment.id_list())
 	for set_data in sets:
 		if set_data.effect == key:
-			print("[SETFX] ", key, " TRUE via ", set_data.display_name, " inst=", get_instance_id())
 			return true
-	print("[SETFX] ", key, " false; sets=", sets.size(), " ids=", _equipment.id_list(), " inst=", get_instance_id())
 	return false
 
 func _physics_process(delta: float) -> void:
