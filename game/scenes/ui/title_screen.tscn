@@ -76,14 +76,31 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = 90.0
+offset_top = 82.0
 offset_right = 300.0
-offset_bottom = 122.0
+offset_bottom = 114.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 text = "ENTER / START — FIGHT"
+
+[node name="RushHint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 112.0
+offset_right = 300.0
+offset_bottom = 136.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "N / LB — BOSS RUSH"
 
 [node name="QuitHint" type="Label" parent="."]
 layout_mode = 1

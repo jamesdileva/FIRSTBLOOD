@@ -518,6 +518,29 @@ Inspector exports on the Player node — the worklog's D-NNN entries name them.
 - [ ] Re-entering the select screen keeps the last difficulty choice
       (it is a session setting, not per-fight).
 
+### Boss Rush (Sprint 45)
+
+- [ ] The title screen shows the new line: **N / LB — BOSS RUSH**.
+- [ ] Pressing **N (keyboard) or LB (gamepad)** on the title goes to the
+      boss select with the gold line **"BOSS RUSH — the chain runs from
+      your pick through ZEUS"** under the difficulty line.
+- [ ] The boss you pick is the FIRST fight; the chain then runs in roster
+      order to ZEUS (pick MINOTAUR → MINOTAUR, MEDUSA, GIANT SPIDER, …
+      ZEUS — 8 fights).
+- [ ] A rush victory shows **"VICTORY — N OF M"** and
+      **"A — NEXT: <name>"**; pressing **A / Enter** loads the next boss
+      in a FRESH arena.
+- [ ] Between fights you are back at FULL health, and your XP/level/gear
+      carry over (check the level/XP bars when the second fight starts).
+- [ ] PROUD composes with the rush — toggle it on the select (P / RB)
+      and every chain fight runs proud.
+- [ ] Dying mid-rush: **R** retries the CURRENT fight (the chain stays at
+      the same boss), **T** quits the rush to the title (the mode clears).
+- [ ] Beating the LAST boss (a rush started at ZEUS's card) shows
+      **"RUSH COMPLETE"**; A / T returns to the title.
+- [ ] A normal fight (ENTER on the title) behaves exactly as before — its
+      victory panel keeps the old text and A does nothing on it.
+
 ### Deliberately not visible yet (by design — don't report as bugs)
 
 - (Nothing — through Sprint 44 everything roadmap-listed so far has

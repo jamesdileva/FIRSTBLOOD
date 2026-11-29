@@ -9,6 +9,8 @@ signal match_state_changed(new_state: MatchState)
 
 enum MatchState { RUNNING, VICTORY, DEFEAT }
 
+const ARENA_SCENE := "res://game/scenes/arena/arena.tscn"
+
 @export var victory_delay := 1.2
 @export var defeat_delay := 1.2
 
@@ -34,6 +36,12 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("to_title") and state != MatchState.RUNNING:
 		to_title()
+		return
+	# Sprint 45 (D-119): the rush chain advances on the victory panel —
+	# A loads the next roster entry into a fresh arena.
+	if state == MatchState.VICTORY and MatchSetup.rush \
+			and Input.is_action_just_pressed("start_match"):
+		_advance_rush()
 		return
 	match state:
 		MatchState.RUNNING:
@@ -71,10 +79,45 @@ func _finish_match(kind: String) -> void:
 	_pending = ""
 	if kind == "boss":
 		_set_state(MatchState.VICTORY)
+		_update_victory_text()
 		_victory_panel.visible = true
 	else:
 		_set_state(MatchState.DEFEAT)
 		_defeat_panel.visible = true
+
+## Sprint 45 (D-119): the rush victory panel carries the chain progress and
+## the next challenger's name; the last victory reads RUSH COMPLETE. The
+## normal fight's panel keeps its original text.
+func _update_victory_text() -> void:
+	var title_label := _victory_panel.get_node("Title") as Label
+	var hint_label := _victory_panel.get_node("Hint") as Label
+	if not MatchSetup.rush:
+		title_label.text = "VICTORY"
+		hint_label.text = "R — Retry      T — Title"
+		return
+	var next := MatchSetup.next_rush_entry()
+	if next == null:
+		title_label.text = "RUSH COMPLETE"
+		hint_label.text = "A — Title      T — Title"
+		return
+	var roster := MatchSetup.roster()
+	var start := MatchSetup.rush_start
+	var total := roster.entries.size() - start if start >= 0 else roster.entries.size()
+	var done := MatchSetup.selected_index() - start + 1
+	title_label.text = "VICTORY — %d OF %d" % [done, total]
+	hint_label.text = "A — NEXT: %s      T — Title" % next.display_name
+
+## Sprint 45 (D-119/120): the chain step — the next roster entry spawns in a
+## fresh arena; the player keeps XP/level/gear through the existing
+## progression save, and each fight starts at full health. The completed
+## rush returns to the title (and clears the mode via to_title).
+func _advance_rush() -> void:
+	var next := MatchSetup.next_rush_entry()
+	if next == null:
+		to_title()
+		return
+	MatchSetup.selected = next
+	get_tree().change_scene_to_file(ARENA_SCENE)
 
 func _set_state(new_state: MatchState) -> void:
 	if state == new_state:
@@ -98,6 +141,10 @@ func _reset_match() -> void:
 	_hide_panels()
 
 func to_title() -> void:
+	# Sprint 45: leaving for the title ends the session's rush — the defeat
+	# exit and the abandon path both land here.
+	MatchSetup.rush = false
+	MatchSetup.rush_start = -1
 	tree_paused(false)
 	get_tree().change_scene_to_file("res://game/scenes/ui/title_screen.tscn")
 

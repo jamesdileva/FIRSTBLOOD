@@ -21,6 +21,32 @@ The entry template is at the bottom of this file.
 
 **Verification (planned):** `rush_check.gd` — the real path: title → the boss_rush press (N) → the select shows the rush line → the pick (MINOTAUR, entry 2) → confirm → the arena spawns it; the chain: kill → the rush VICTORY (the progress + the "A — NEXT" hint, the save XP grew) → A → a fresh arena with MEDUSA (entry 3), the player full health at the preserved level/XP; a mid-rush pause+R retry restores the fight (the rush intact) → kill → A → GIANT SPIDER (entry 4); the defeat path: a lethal hit → DEFEAT → T → the title with the rush cleared; the completion: N → pick ZEUS → kill → "RUSH COMPLETE" → A → the title, the mode cleared; the composition: N → P (PROUD) → confirm → the first boss spawns proud (125 HP). Full sweep + gdUnit4 + frame-run.
 
+**Implemented:** *(2026-11-29)*
+
+- `match_setup.gd` — `MatchSetup.rush` + `rush_start` statics plus `selected_index()` / `next_rush_entry()` (the chain math lives with the roster holder).
+- `title_screen.gd` + `title_screen.tscn` — the `boss_rush` action (N / LB) → `start_rush()` arms the mode and takes the same select path; `start_fight()` explicitly disarms (a normal fight never inherits a stale rush); the title gained the "N / LB — BOSS RUSH" hint line.
+- `boss_select.gd` — the gold rush line under the PROUD indicator; `_confirm` pins `rush_start = _index` in the rush (D-119: the pick starts the chain).
+- `match_flow.gd` — the rush victory: `_update_victory_text()` rewrites the panel ("VICTORY — N OF M" + "A — NEXT: <name>", or "RUSH COMPLETE" at the end; a normal fight's panel keeps its original text); the A press at VICTORY in the rush → `_advance_rush()` loads the next roster entry into a fresh arena (the progression carries through the existing save + the GearLibrary statics — D-120); `to_title()` clears the rush (the defeat exit and the abandon path both land there).
+- `project.godot` — the `boss_rush` action (N 78 + LB 9); smoke `REQUIRED_ACTIONS` += `proud_mode`, `boss_rush`.
+- `tools/validation/rush_check.gd` — the six-phase check through the real input paths.
+
+**Verification:**
+
+- [x] Rush check — **PASS** (one fix cycle, both bugs in the CHECK not the game: a GDScript block-scope parse error — `retried_boss` declared inside an `else` — then the check's select-navigation forgot the screen restores the last pick, wrapping past ZEUS). All six phases: the real N press arms the rush + the select line shows; the MINOTAUR pick starts the chain (`rush_start` 2); the rush victory panel "VICTORY — 1 OF 8 / NEXT: MEDUSA" with the save XP grown; A chains to a fresh MEDUSA arena at full health with the XP kept; a mid-rush defeat + R resets the current fight with the mode intact; the chain continues ("VICTORY — 2 OF 8" → GIANT SPIDER); a defeat + T returns to the title with the rush cleared; the ZEUS pick completes ("RUSH COMPLETE" → the title, the mode cleared); PROUD composes (a 125-HP proud first boss)
+- [x] Stability — the rush check ×3 PASS after the fix
+- [x] Full sweep — **all 42 validation checks PASS** (`playthrough_check` flaked once in-sweep and passed 3/3 solo — the known rare alignment-flake pattern, third sprint running)
+- [x] gdUnit4 — 24/24, exit 0
+- [x] Frame-run — 180 frames clean, exit 0
+- [ ] Rush *feel* (the chain pacing, the between-fight read, whether 8+ fights makes a session) — the user's next batch session
+
+Result: **PASS (automated)**.
+
+**Known limitations:**
+
+- The rush is one fixed order (the roster ramp); shuffled/seeded orders are future work if the mode earns its keep.
+- No rush-specific scoring/lives/timer — a defeat costs nothing but the run itself (the standard fight economy, D-120).
+- Mid-fight there is still no quit-to-title from a RUNNING fight (pre-existing: the pause hint promises T, but T only answers at VICTORY/DEFEAT — the pause branch never reads it); the rush inherits that — a live rush exits only via defeat or victory. Noted, deliberately not changed this sprint.
+
 ---
 
 ## 028 · 2026-11-13 · Gear Framework (Sprint 26, post-MVP)

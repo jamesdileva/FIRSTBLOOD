@@ -255,6 +255,13 @@ Lunge speeds: light 2.0, light_2 1.0.
 | [C] PROUD_TELEGRAPH_MULTIPLIER | 0.8 | Telegraphs ×0.8 — the warnings are tighter (the readable-but-meaner contract) |
 | [C] PROUD_COOLDOWN_MULTIPLIER | 0.8 | Cooldowns ×0.8 — pressure renews faster |
 
+## Boss Rush — `game/scripts/arena/match_flow.gd` + `match_setup.gd`
+| Knob | Value | Effect |
+|---|---|---|
+| [C] chain order | the roster order | The rush runs pick → ZEUS; reordering the roster reorders the rush (D-119) |
+| [E] victory_delay (reused) | 1.2 s | The rush victory panel keeps the readable delay |
+| (no new tunables) | — | The chain reuses the fight economy unchanged (D-120) |
+
 ---
 
 ## Tuning rules (from the design docs)

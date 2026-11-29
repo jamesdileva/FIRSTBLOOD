@@ -18,6 +18,7 @@ var _index := 0
 var _cards: Array[PanelContainer] = []
 var _name_labels: Array[Label] = []
 var _proud_label: Label
+var _rush_label: Label
 
 func _ready() -> void:
 	_roster = MatchSetup.roster()
@@ -63,6 +64,8 @@ func _confirm() -> void:
 	if _roster.entries.is_empty():
 		return
 	MatchSetup.selected = _roster.entries[_index]
+	# Sprint 45 (D-119): in the rush, the chain starts at the pick.
+	MatchSetup.rush_start = _index if MatchSetup.rush else -1
 	get_tree().change_scene_to_file(ARENA_SCENE)
 
 func _build() -> void:
@@ -139,8 +142,24 @@ func _build() -> void:
 	_proud_label.add_theme_font_size_override("font_size", 18)
 	layout.add_child(_proud_label)
 
+	_rush_label = Label.new()
+	_rush_label.name = "RushLabel"
+	_rush_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rush_label.add_theme_font_size_override("font_size", 16)
+	layout.add_child(_rush_label)
+
 	_refresh()
 	_refresh_proud()
+	_refresh_rush()
+
+## Sprint 45 (D-119): the rush mode is armed by the title — the select
+## screen announces the chain and its confirm starts it at the pick.
+func _refresh_rush() -> void:
+	if MatchSetup.rush:
+		_rush_label.text = "BOSS RUSH — the chain runs from your pick through ZEUS"
+		_rush_label.add_theme_color_override("font_color", GOLD)
+	else:
+		_rush_label.text = ""
 
 func _refresh() -> void:
 	for i in _cards.size():

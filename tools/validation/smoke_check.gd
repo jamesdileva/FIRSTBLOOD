@@ -8,7 +8,7 @@ const REQUIRED_ACTIONS := [
 	"attack", "block", "dodge", "pause", "debug_toggle",
 	"spell_modifier", "spell_a", "spell_b", "spell_x", "spell_y",
 	"camera_left", "camera_right", "camera_up", "camera_down", "sprint",
-	"armory",
+	"armory", "proud_mode", "boss_rush",
 ]
 
 const REQUIRED_PATHS := [
