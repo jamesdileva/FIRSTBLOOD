@@ -7,6 +7,22 @@ The entry template is at the bottom of this file.
 
 ---
 
+## 047 · 2026-11-29 · Boss Rush (Sprint 45, Phase 18 — Experiments)
+
+**Goal:** A mode that directly reinforces the boss-arena identity — multiple encounters chained with progression preserved appropriately; a replayable Boss Rush prototype (roadmap Sprint 45).
+
+**Scope:** `MatchSetup.rush` + `MatchSetup.rush_start` (the session mode statics, the D-117-era pattern); the title's BOSS RUSH entry (a new `boss_rush` action: N / LB) that routes to the boss select with the rush armed; the boss select shows the rush line and its confirm starts the chain at the pick; MatchFlow's rush victory — the panel gains the progress ("VICTORY — N OF M") and the hint "A — NEXT: <name>", A loads the NEXT roster entry into a fresh arena (the player respawns at full health with the XP/level/gear carried by the existing progression save + the GearLibrary statics — the preservation falls out of the D-080 read-merge, nothing new to persist); the completed rush ("RUSH COMPLETE" → A/T → the title, the mode cleared); `to_title` clears the rush (the abandon path, also the defeat path's exit); DEFEAT in a rush keeps the standard R-retry/T-title. New `rush_check.gd`; smoke list gains `proud_mode` + `boss_rush`; TUNING.md; playtesting.md.
+**Non-goals:** a dedicated rush-end screen, rush-specific scoring/timers/lives, a separate boss order (the roster order IS the rush order), difficulty-specific rush variants, rewards beyond the normal XP/progression.
+
+**Decisions (planned):**
+
+- **D-119 (pick-your-start, roster-order chain):** the rush begins at the boss you pick on the existing select screen and runs FORWARD through the roster (the ramp is already the design). Zero new screens — the select doubles as the rush launcher (it already carries the PROUD toggle, and the two compose), and replayability = start anywhere.
+- **D-120 (progression persists through the existing save; health restores per fight):** the chain reloads the arena scene; the fresh player loads the accumulated XP/level from the progression save and the loadout from the GearLibrary statics (both already read-merge on the shared save file — D-080), while each fight starts at full health — the honest per-fight reset. Nothing new to persist, nothing to corrupt.
+
+**Verification (planned):** `rush_check.gd` — the real path: title → the boss_rush press (N) → the select shows the rush line → the pick (MINOTAUR, entry 2) → confirm → the arena spawns it; the chain: kill → the rush VICTORY (the progress + the "A — NEXT" hint, the save XP grew) → A → a fresh arena with MEDUSA (entry 3), the player full health at the preserved level/XP; a mid-rush pause+R retry restores the fight (the rush intact) → kill → A → GIANT SPIDER (entry 4); the defeat path: a lethal hit → DEFEAT → T → the title with the rush cleared; the completion: N → pick ZEUS → kill → "RUSH COMPLETE" → A → the title, the mode cleared; the composition: N → P (PROUD) → confirm → the first boss spawns proud (125 HP). Full sweep + gdUnit4 + frame-run.
+
+---
+
 ## 028 · 2026-11-13 · Gear Framework (Sprint 26, post-MVP)
 
 **Goal:** Equippable gear data with stat modifiers that change player stats and persist correctly — gear can be added without rewriting player combat (roadmap Sprint 26, guide §24).
