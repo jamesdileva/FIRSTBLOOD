@@ -103,7 +103,7 @@ func _push_payload(attack: BossAttackData) -> void:
 	super._push_payload(attack)
 	var alive := alive_heads()
 	if alive < HEAD_COUNT:
-		_attack_hitbox.damage = attack.damage * float(alive) / float(HEAD_COUNT)
+		_attack_hitbox.damage = _proud_damage(attack.damage * float(alive) / float(HEAD_COUNT))
 
 func reset() -> void:
 	super.reset()

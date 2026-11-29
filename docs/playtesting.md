@@ -491,8 +491,35 @@ Inspector exports on the Player node — the worklog's D-NNN entries name them.
 - [ ] Killing him → the normal defeat, XP, and victory — no soft-locks.
 - [ ] His stagger/breakout works like the other bosses.
 
+### Advanced difficulty — PROUD mode (Sprint 44)
+
+- [ ] The boss select screen shows the difficulty line under the hint:
+      **"PROUD MODE OFF — P / RB to challenge it"** by default.
+- [ ] Pressing **P (keyboard) or RB (gamepad)** on the select screen
+      flips it to **"☠ PROUD MODE ON — the bosses are faster, stronger,
+      and telegraph less"** (red text, the skull).
+- [ ] With PROUD OFF, every boss fights exactly as before — no drift.
+- [ ] With PROUD ON, the fight reads the same but bites harder: the
+      boss hits **~35% harder**, has **~25% more HP**, moves **~25%
+      faster**.
+- [ ] PROUD **telegraphs are ~20% shorter** — the warnings are tighter;
+      the dodge/block timing you learned still works but is less
+      forgiving.
+- [ ] PROUD **cooldowns are ~20% shorter** — less breathing room
+      between attacks.
+- [ ] All ten bosses behave the same as their normal selves under
+      PROUD — same moves, same ranges, same statuses; just faster and
+      meaner (the Medusa's mirror, the Hydra's head scaling, the
+      Hades's phases, and the Zeus's volleys all carry the multipliers).
+- [ ] A normal rematch after a PROUD fight has the exact old numbers —
+      the shared attack data is never mutated.
+- [ ] A PROUD fight still ends normally — defeat, retry (R), victory,
+      XP — no soft-locks.
+- [ ] Re-entering the select screen keeps the last difficulty choice
+      (it is a session setting, not per-fight).
+
 ### Deliberately not visible yet (by design — don't report as bugs)
 
-- (Nothing — through Sprint 23 every MVP system has shipped. Post-MVP
-  items — magic, gear sets, boss selection, difficulty modes — remain out
-  by design.)
+- (Nothing — through Sprint 44 everything roadmap-listed so far has
+  shipped: magic, gear sets, boss selection, and the PROUD difficulty
+  are all in. Anything not on this checklist is still out by design.)

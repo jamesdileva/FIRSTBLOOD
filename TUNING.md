@@ -245,6 +245,16 @@ Lunge speeds: light 2.0, light_2 1.0.
 | [S] tiers | r 20.5/23/25.5, tops 0.8/1.8/2.8 | Hollow segment rings (never solid discs — D-057) |
 | [E] `arena_radius` (both actors) | 16.0 | Navigation clamp |
 
+## PROUD difficulty — `game/scripts/bosses/boss_controller.gd`
+| Knob | Value | Effect |
+|---|---|---|
+| [E] `proud` | off | The session difficulty — toggled on the boss select (P / RB), rides MatchSetup into the spawn |
+| [C] PROUD_HEALTH_MULTIPLIER | 1.25 | Boss max HP ×1.25 at _ready (modest inflation — behavior is primary, D-118) |
+| [C] PROUD_DAMAGE_MULTIPLIER | 1.35 | Every boss damage read ×1.35 (melee payload, projectile, mirror, lightning strikes) |
+| [C] PROUD_SPEED_MULTIPLIER | 1.25 | Movement speed ×1.25 at _ready |
+| [C] PROUD_TELEGRAPH_MULTIPLIER | 0.8 | Telegraphs ×0.8 — the warnings are tighter (the readable-but-meaner contract) |
+| [C] PROUD_COOLDOWN_MULTIPLIER | 0.8 | Cooldowns ×0.8 — pressure renews faster |
+
 ---
 
 ## Tuning rules (from the design docs)

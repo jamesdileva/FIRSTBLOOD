@@ -26,7 +26,7 @@ func _spawn_lightning_volley(attack: BossAttackData) -> void:
 		perp = Vector3(1.8, 0, 0)
 	for offset in [Vector3.ZERO, perp, -perp]:
 		var strike := LightningStrike.new()
-		strike.strike_damage = attack.damage
+		strike.strike_damage = _proud_damage(attack.damage)
 		strike.strike_radius = 1.2
 		strike.strike_telegraph = 0.6
 		strike.target_mask = CombatTypes.hurtbox_layer(CombatTypes.Faction.PLAYER)

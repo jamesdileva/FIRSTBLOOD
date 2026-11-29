@@ -17,6 +17,7 @@ var _roster: BossRoster
 var _index := 0
 var _cards: Array[PanelContainer] = []
 var _name_labels: Array[Label] = []
+var _proud_label: Label
 
 func _ready() -> void:
 	_roster = MatchSetup.roster()
@@ -33,6 +34,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_move(1)
 	elif event.is_action_pressed("start_match"):
 		_confirm()
+	elif event.is_action_pressed("proud_mode"):
+		_toggle_proud()
 	elif event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(TITLE_SCENE)
 
@@ -41,6 +44,20 @@ func _move(step: int) -> void:
 		return
 	_index = wrapi(_index + step, 0, _roster.entries.size())
 	_refresh()
+
+## Sprint 44 (D-117/118): the PROUD difficulty toggle — the choice rides in
+## MatchSetup so the arena spawns the boss with the multipliers applied.
+func _toggle_proud() -> void:
+	MatchSetup.proud = not MatchSetup.proud
+	_refresh_proud()
+
+func _refresh_proud() -> void:
+	if MatchSetup.proud:
+		_proud_label.text = "☠ PROUD MODE ON — the bosses are faster, stronger, and telegraph less"
+		_proud_label.add_theme_color_override("font_color", Color(0.9, 0.25, 0.15))
+	else:
+		_proud_label.text = "PROUD MODE OFF — P / RB to challenge it"
+		_proud_label.add_theme_color_override("font_color", DIMMED)
 
 func _confirm() -> void:
 	if _roster.entries.is_empty():
@@ -108,13 +125,22 @@ func _build() -> void:
 
 	var hint := Label.new()
 	hint.name = "Hint"
-	hint.text = "A — FIGHT        B — BACK        LEFT / RIGHT — CHOOSE"
+	hint.text = "A — FIGHT        B — BACK        LEFT / RIGHT — CHOOSE        P / RB — PROUD"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", DIMMED)
 	layout.add_child(hint)
 
+	# Sprint 44: the skull header — the difficulty state is visible at a
+	# glance before the fight starts.
+	_proud_label = Label.new()
+	_proud_label.name = "ProudLabel"
+	_proud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_proud_label.add_theme_font_size_override("font_size", 18)
+	layout.add_child(_proud_label)
+
 	_refresh()
+	_refresh_proud()
 
 func _refresh() -> void:
 	for i in _cards.size():

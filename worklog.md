@@ -617,6 +617,32 @@ Result: **PASS (automated)**.
 
 **Verification (planned):** `difficulty_check.gd` — the proud toggle via the REAL input (P on the select screen) → the arena spawns → the boss's stats multiplied (the health ×1.25, the payload damage ×1.35, the speed ×1.25); the telegraphs ×0.8 (the boss's telegraph helper); the toggle off → the boss's stats unchanged; the proud mode persists through the fight. Full sweep + gdUnit4 + frame-run.
 
+**Implemented:** *(2026-11-28)*
+
+- `boss_controller.gd` — the Proud block: `@export var proud := false` + the five multiplier constants; `_apply_proud_multipliers()` runs at `_ready` (after `_spawn_speed` is captured, so the guard/enrage restore paths keep the PROUD speed), multiplying max + current health and movement speed; the read-site helpers — `_proud_damage(amount)`, `_telegraph_time(attack)`, `_cooldown_time(attack)` — and every damage/timing read routes through them: `_push_payload`'s hitbox damage, the projectile spawn's `hitbox.damage`, the mirror's `_mirror_power`, the telegraph exit, and both cooldown writes (the cancel and the recovery). The shared attack resources are never touched (D-117).
+- `hydra.gd` / `zeus.gd` — the subclass damage overrides multiply through the same helper: the Hydra's ×alive-heads payload scales the PROUD damage, the Zeus's volley strikes carry the multiplied `strike_damage`. The Medusa's mirror and the Hades's soul-bolt inherit the helper through the shared paths.
+- `match_setup.gd` — `MatchSetup.proud := false` (the session difficulty static).
+- `arena.gd` — the spawn bridge: `spawned.set("proud", MatchSetup.proud)` BEFORE `add_child`, so `_ready` applies the multipliers before anything reads the boss.
+- `project.godot` — the new `proud_mode` action: P (keycode 80) + gamepad RB (button 10).
+- `boss_select.gd` — `proud_mode` → `_toggle_proud()` flips `MatchSetup.proud`; the skull indicator under the hint ("PROUD MODE OFF — P / RB to challenge it" / red "☠ PROUD MODE ON — the bosses are faster, stronger, and telegraph less"); the hint gains the P / RB legend.
+- `tools/validation/difficulty_check.gd` — the three-phase check: the OFF baseline (the real select path, 100 HP / speed 3.0 / telegraph 0.4 / cooldown 1.2 / the light's payload 10.0 landed on a parked player), the PROUD path (a real P press flips the indicator and `MatchSetup.proud`; the spawn carries every multiplier — 125 HP / 3.75 speed / 0.32 telegraph / 0.96 cooldown / the light's payload 13.5 — with the shared attack resource re-verified pristine after the proud fight), and the no-soft-lock (the PROUD kill → VICTORY).
+
+**Verification:**
+
+- [x] Difficulty check — **PASS first run**: OFF baseline unchanged (100 HP, 3.0 speed, honest 0.4 telegraph / 1.2 cooldown, the light took exactly 10.0); the real P press flipped the indicator ON and `MatchSetup.proud`; the PROUD spawn carried every multiplier (125 HP, 3.75 speed, 0.32 telegraph, 0.96 cooldown, the light took exactly 13.5) with the attack data pristine (10.0 / 1.2 / 0.4); the PROUD kill reached VICTORY
+- [x] Full sweep — **all 40 validation checks PASS** (`playthrough_check` flaked once in-sweep and passed 3/3 solo — the known rare alignment-flake pattern, like breakout's)
+- [x] gdUnit4 — 24/24, exit 0
+- [x] Frame-run — 180 frames clean, exit 0
+- [ ] PROUD *feel* across the roster (is ×1.35 damage / ×0.8 telegraph mean-but-readable?) — the user's next batch session (playtesting.md's Sprint 44 section)
+
+Result: **PASS (automated)**.
+
+**Known limitations:**
+
+- The multipliers are global — every boss shares one difficulty curve; per-boss PROUD tuning (a harder Hades, say) is future tune work.
+- The PROUD choice is a session static: it survives scene changes and re-entering the select screen (by design), but resets on app restart — no difficulty persistence (the save stays progression-only).
+- No halo (easy) mode yet — the modifier structure supports it; a future sprint can add the symmetric multipliers.
+
 ---
 
 ---

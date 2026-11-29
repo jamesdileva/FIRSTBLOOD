@@ -27,6 +27,16 @@ enum State { OBSERVE, APPROACH, SELECT_ATTACK, TELEGRAPH, ATTACK, RECOVERY, GUAR
 ## The pursuit is feet, not HP.
 @export var enrage_threshold := 0.0
 @export var enrage_speed_multiplier := 1.0
+## Sprint 44 (D-117/118): the PROUD mode's multipliers — the behavior
+## changes primary, the HP inflation modest. The arena sets `proud = true`
+## at the spawn; `_ready` applies the multipliers. The shared attack
+## resources are NEVER mutated: the multipliers apply at the read sites.
+@export var proud := false
+const PROUD_HEALTH_MULTIPLIER := 1.25
+const PROUD_DAMAGE_MULTIPLIER := 1.35
+const PROUD_SPEED_MULTIPLIER := 1.25
+const PROUD_TELEGRAPH_MULTIPLIER := 0.8
+const PROUD_COOLDOWN_MULTIPLIER := 0.8
 @export var acceleration := 20.0
 @export var deceleration := 25.0
 @export var turn_speed := 8.0
@@ -116,6 +126,8 @@ func _ready() -> void:
 	if attacks.is_empty():
 		push_warning("BossController has no attacks — it will observe but never fight.")
 	_spawn_speed = movement_speed
+	if proud:
+		_apply_proud_multipliers()
 	_build_telegraph_visuals()
 	_build_guard_visuals()
 	_build_stagger_visuals()
@@ -127,6 +139,30 @@ func _ready() -> void:
 	# D-033 with the Sprint 12 guard: the hurtbox signal is still the boss's
 	# resolved path, but an active GUARD negates/reduces before health.
 	_hurtbox.damaged.connect(_resolve_incoming_damage)
+
+## Sprint 44 (D-117/118): the PROUD multipliers — applied ONCE at the
+## _ready. Health and speed multiply directly; damage, telegraphs and
+## cooldowns multiply at their read sites through the helpers below, so
+## the shared attack resources stay pristine (D-117).
+func _apply_proud_multipliers() -> void:
+	_health.max_health *= PROUD_HEALTH_MULTIPLIER
+	_health.current_health = _health.max_health
+	movement_speed *= PROUD_SPEED_MULTIPLIER
+
+## Sprint 44: the proud-scaled damage read — every boss damage source
+## (payload, projectile, mirror, lightning) multiplies through here.
+func _proud_damage(amount: float) -> float:
+	return amount * (PROUD_DAMAGE_MULTIPLIER if proud else 1.0)
+
+## Sprint 44: the telegraph's multiplied duration — the Proud mode shortens
+## the warnings (the behavior change is primary, D-118).
+func _telegraph_time(attack: BossAttackData) -> float:
+	return attack.telegraph_duration * (PROUD_TELEGRAPH_MULTIPLIER if proud else 1.0)
+
+## Sprint 44: the cooldown's multiplied duration — the Proud boss renews
+## pressure faster.
+func _cooldown_time(attack: BossAttackData) -> float:
+	return attack.cooldown * (PROUD_COOLDOWN_MULTIPLIER if proud else 1.0)
 
 func _physics_process(delta: float) -> void:
 	# Sprint 15 hit-stop: the whole actor freezes while the window holds.
@@ -322,14 +358,14 @@ func _telegraph_physics(delta: float) -> void:
 	if _target == null or _target_is_dead() or _flat_distance() > _current_attack.max_range + 0.5:
 		_cancel_telegraph()
 		return
-	if state_elapsed >= _current_attack.telegraph_duration:
+	if state_elapsed >= _telegraph_time(_current_attack):
 		_hide_telegraph()
 		state = State.ATTACK
 
 func _cancel_telegraph() -> void:
 	# D-034: canceled attacks still pay the full cooldown so the player
 	# cannot bait the telegraph forever.
-	_cooldowns[_current_attack.attack_id] = _current_attack.cooldown
+	_cooldowns[_current_attack.attack_id] = _cooldown_time(_current_attack)
 	_hide_telegraph()
 	_current_attack = null
 	state = State.OBSERVE
@@ -418,7 +454,7 @@ func _attack_physics(delta: float) -> void:
 			if not _shape_fired:
 				_shape_fired = true
 				_mirror_left = _current_attack.duration
-				_mirror_power = _current_attack.damage
+				_mirror_power = _proud_damage(_current_attack.damage)
 				_apply_mirror_tint(true)
 		_:
 			pass
@@ -453,7 +489,7 @@ func _spawn_attack_projectile(attack: BossAttackData) -> void:
 	var hitbox := HitboxComponent.new()
 	hitbox.name = "Hitbox"
 	hitbox.faction = CombatTypes.Faction.BOSS
-	hitbox.damage = attack.damage
+	hitbox.damage = _proud_damage(attack.damage)
 	hitbox.stagger_damage = attack.stagger_damage
 	hitbox.attack_id = attack.attack_id
 	hitbox.hit_type = attack.hit_type
@@ -514,7 +550,7 @@ func _recovery_physics(delta: float) -> void:
 	move_and_slide()
 	_face_target(delta)
 	if state_elapsed >= _current_attack.recovery:
-		_cooldowns[_current_attack.attack_id] = _current_attack.cooldown
+		_cooldowns[_current_attack.attack_id] = _cooldown_time(_current_attack)
 		_continue_or_guard()
 
 ## D-036: followup attacks chain into a melee string; when the string ends,
@@ -745,7 +781,7 @@ func _animate_sword(delta: float) -> void:
 	_sword_pivot.rotation.x = lerpf(_sword_pivot.rotation.x, target_rotation, 1.0 - exp(-speed * delta))
 
 func _push_payload(attack: BossAttackData) -> void:
-	_attack_hitbox.damage = attack.damage
+	_attack_hitbox.damage = _proud_damage(attack.damage)
 	_attack_hitbox.stagger_damage = attack.stagger_damage
 	_attack_hitbox.attack_id = attack.attack_id
 	_attack_hitbox.hit_type = attack.hit_type

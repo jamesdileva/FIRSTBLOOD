@@ -15,6 +15,9 @@ func _enter_tree() -> void:
 		default_boss.free()
 	var spawned: Node = entry.scene.instantiate()
 	spawned.name = "Boss"
+	# Sprint 44 (D-117/118): the session difficulty rides into the spawn —
+	# set BEFORE add_child so _ready applies the Proud multipliers.
+	spawned.set("proud", MatchSetup.proud)
 	add_child(spawned)
 	var spawn := get_node_or_null("BossSpawn")
 	if spawn != null:
