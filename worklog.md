@@ -558,6 +558,24 @@ Result: **PASS (automated)**.
 
 ---
 
+## 045 · 2026-11-21 · Zeus (Sprint 43, Phase 16 — Advanced Bosses)
+
+**Goal:** Lightning/ranged/arena-wide pressure — arena-wide attacks remain readable and counterable; a ranged arena-control boss (roadmap Sprint 43).
+
+**Scope:** `zeus.gd` (extends BossController) — **lightning strikes**: telegraphed ground markers (the D-035 marker language) that detonate after their telegraph — a lightning bolt damages whatever's inside the marked zone at detonation (the honest receive_damage path via a temporary Area query — the CombatBlast pattern at a fixed zone, not a radius); **the strikes are COUNTERABLE: the marker shows the zone before the bolt lands** (the telegraph is the counter-play); 3 strikes volleyed per cast (one per zone: the player's position + two flanking zones — the arena-wide pressure); `zeus.tscn` — the storm figure (a tall robed capsule, a lightning-bolt sigil — primitives), 125 HP, 2.6 m/s (keeps range, forces approach), 3 attacks: the lightning volley (3 telegraphed strikes, 3–12 m — the arena-wide pressure), the storm-claw (16, melee, punishes approach), the static-burst (a point-blank HEAVY 20, punishes hugging); the roster entry 10; new `zeus_check.gd` (the strikes: telegraph → detonate → the zone damage; the dodge/stand contrast; the volley's 3 zones); smoke list; TUNING.md; playtesting.md.
+**Non-goals:** real lightning VFX (the marker + the flash is the D-035 placeholder language), chain lightning between targets, weather effects, a storm arena.
+
+**Decisions (planned):**
+
+- **D-117 (the strikes are telegraphed zones, not homing bolts):** the lightning marker shows the danger zone BEFORE the bolt lands (the D-035 marker language) — the player walks out of the zone to counter it. The arena-wide pressure comes from MULTIPLE zones (3 per volley: the player's position + two flanks), not from undodgeable damage.
+- **D-118 (the strikes reuse the honest damage pipeline):** the bolt's detonation applies its damage through `receive_damage` to the hurtboxes caught in the zone (the CombatBlast query pattern at a fixed zone) — the stagger/XP/feedback all see it honestly. The zones: the marker (the yellow/red language) → the bolt (the flash) → the damage (the events).
+
+**Verification (planned):** `zeus_check.gd` — ten distinct roster entries; the real select path spawns ZEUS (125 HP, the phase-free single phase); the lightning volley: 3 markers telegraph → the bolts detonate → the player INSIDE a zone takes the strike damage, the player OUTSIDE takes nothing (the counter-play ✓); the volley's 3 zones ✓; the storm-claw punishes approach ✓. Full sweep + gdUnit4 + frame-run.
+
+---
+
+---
+
 ---
 
 ---
