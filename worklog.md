@@ -7,6 +7,22 @@ The entry template is at the bottom of this file.
 
 ---
 
+## 048 · 2026-11-29 · Endless Survival Experiment (Sprint 46, Phase 18 — Experiments)
+
+**Goal:** Test whether wave survival adds value without diluting the core game — the mode is fun independently and does NOT require rewriting the boss systems (roadmap Sprint 46; keep/revise/shelve by playtest evidence).
+
+**Scope:** `MatchSetup.survival` + `wave_number` (the session statics; wave N fights roster entry (N−1) % 10 — the roster wrap IS the wave order); the title's SURVIVAL entry (a new `survival` action: S / Y) that spawns wave 1 directly (no pick — endless has no start choice); the BossController's `wave_scale` export folding into the EXISTING spawn-multiplier read sites (health ×(1 + 0.5·loops), damage ×the same — telegraphs and cooldowns NEVER escalate: the waves stay readable, D-121); MatchFlow's wave victory ("WAVE N CLEARED — A — NEXT: <name>", A escalates to the next wave) and the survival defeat ("YOU DIED — SURVIVED N WAVES"; R retries the current wave, T quits to the title and clears the mode); the arena's spawn bridge carries `wave_scale`; new `survival_check.gd`; smoke list +1 action (`survival`); TUNING.md; playtesting.md.
+**Non-goals:** minion/wave enemy systems (no new combat actors — the bosses ARE the waves), run-score persistence/leaderboards, a survival-end screen, survival-specific rewards, per-wave attack-set changes, infinite stat tuning passes (the experiment decides the mode's fate first).
+
+**Decisions (planned):**
+
+- **D-121 (the roster wrap is the wave order; escalation on health/damage ONLY):** wave N fights roster entry (N−1) % 10 — zero new encounter data, the ramp replays forever. Escalation is `1 + 0.5·loops` on health and damage through the same read-site pattern as PROUD (D-117); telegraphs and cooldowns never scale — the waves must stay readable or the mode is diluting the core game (the experiment's own test).
+- **D-122 (the fight economy is unchanged):** every wave is a normal fight — the standard victory XP, full health between waves (the D-120 mechanics), death retries the wave via the untouched D-059 path. The experiment measures the MODE, not a new fail state; a run's only score is the wave number on the defeat panel.
+
+**Verification (planned):** `survival_check.gd` — the real path: title → the survival press (S) → the arena spawns wave 1 directly (the select SKIPPED, the New Gladiator, scale 1.0); kill → "WAVE 1 CLEARED — A — NEXT: SPARRING GLADIATOR" with the save XP grown → A → a fresh SPARRING GLADIATOR at full health, the XP kept; the wrap + escalation fast-forward (wave_number = 10 → kill → "WAVE 10 CLEARED" → A → wave 11 = the New Gladiator again at max_health 150, scale 1.5); the death end: kill the player → "SURVIVED 10 WAVES" → R retries the wave (both sides restored, the mode intact) → kill the player → T → the title, the mode cleared; the composition: ENTER → the select → P → B → S → wave 1 runs PROUD (125 HP). Full sweep + gdUnit4 + frame-run.
+
+---
+
 ## 047 · 2026-11-29 · Boss Rush (Sprint 45, Phase 18 — Experiments)
 
 **Goal:** A mode that directly reinforces the boss-arena identity — multiple encounters chained with progression preserved appropriately; a replayable Boss Rush prototype (roadmap Sprint 45).
