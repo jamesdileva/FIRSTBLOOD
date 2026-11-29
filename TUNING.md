@@ -262,6 +262,14 @@ Lunge speeds: light 2.0, light_2 1.0.
 | [E] victory_delay (reused) | 1.2 s | The rush victory panel keeps the readable delay |
 | (no new tunables) | — | The chain reuses the fight economy unchanged (D-120) |
 
+## Endless Survival — `match_setup.gd` + `boss_controller.gd`
+| Knob | Value | Effect |
+|---|---|---|
+| [C] WAVE_ESCALATION | 0.5 | Per completed 10-wave loop: health and damage ×(1 + 0.5·loops) at the spawn (D-121) |
+| [E] `wave_scale` (boss) | 1.0 | The arena sets it from `MatchSetup.wave_scale()` — folds into the same read-site pattern as PROUD |
+| (never escalates) | — | Telegraphs and cooldowns stay at their data values — the waves stay readable (D-121) |
+| wave order | the roster wrap | Wave N fights roster entry (N−1) % 10 |
+
 ---
 
 ## Tuning rules (from the design docs)

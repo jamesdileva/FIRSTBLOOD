@@ -43,6 +43,12 @@ func _process(delta: float) -> void:
 			and Input.is_action_just_pressed("start_match"):
 		_advance_rush()
 		return
+	# Sprint 46 (D-121/122): the survival wave advances the same way —
+	# A escalates to the next wave (the roster wrap, the spawn scaled).
+	if state == MatchState.VICTORY and MatchSetup.survival \
+			and Input.is_action_just_pressed("start_match"):
+		_advance_survival()
+		return
 	match state:
 		MatchState.RUNNING:
 			_tick_running(delta)
@@ -83,14 +89,34 @@ func _finish_match(kind: String) -> void:
 		_victory_panel.visible = true
 	else:
 		_set_state(MatchState.DEFEAT)
+		_update_defeat_text()
 		_defeat_panel.visible = true
+
+## Sprint 46 (D-122): the survival defeat carries the run's only score —
+## the waves survived (dying on wave N means N−1 cleared).
+func _update_defeat_text() -> void:
+	var title_label := _defeat_panel.get_node("Title") as Label
+	if MatchSetup.survival:
+		title_label.text = "YOU DIED — SURVIVED %d WAVES" % (MatchSetup.wave_number - 1)
+	else:
+		title_label.text = "YOU DIED"
 
 ## Sprint 45 (D-119): the rush victory panel carries the chain progress and
 ## the next challenger's name; the last victory reads RUSH COMPLETE. The
-## normal fight's panel keeps its original text.
+## normal fight's panel keeps its original text. Sprint 46: survival reads
+## WAVE N CLEARED and names the next wave's boss.
 func _update_victory_text() -> void:
 	var title_label := _victory_panel.get_node("Title") as Label
 	var hint_label := _victory_panel.get_node("Hint") as Label
+	if MatchSetup.survival:
+		var roster := MatchSetup.roster()
+		var next_number := MatchSetup.wave_number + 1
+		var next_name := "?"
+		if roster != null and not roster.entries.is_empty():
+			next_name = roster.entries[(next_number - 1) % roster.entries.size()].display_name
+		title_label.text = "WAVE %d CLEARED" % MatchSetup.wave_number
+		hint_label.text = "A — NEXT: %s      T — Title" % next_name
+		return
 	if not MatchSetup.rush:
 		title_label.text = "VICTORY"
 		hint_label.text = "R — Retry      T — Title"
@@ -119,6 +145,13 @@ func _advance_rush() -> void:
 	MatchSetup.selected = next
 	get_tree().change_scene_to_file(ARENA_SCENE)
 
+## Sprint 46 (D-121/122): the next wave — never complete; the roster wraps
+## and the spawn escalates through the existing wave_scale bridge.
+func _advance_survival() -> void:
+	MatchSetup.wave_number += 1
+	MatchSetup.selected = MatchSetup.wave_entry()
+	get_tree().change_scene_to_file(ARENA_SCENE)
+
 func _set_state(new_state: MatchState) -> void:
 	if state == new_state:
 		return
@@ -141,10 +174,12 @@ func _reset_match() -> void:
 	_hide_panels()
 
 func to_title() -> void:
-	# Sprint 45: leaving for the title ends the session's rush — the defeat
-	# exit and the abandon path both land here.
+	# Sprint 45/46: leaving for the title ends the session's modes — the
+	# defeat exit and the abandon path both land here.
 	MatchSetup.rush = false
 	MatchSetup.rush_start = -1
+	MatchSetup.survival = false
+	MatchSetup.wave_number = 0
 	tree_paused(false)
 	get_tree().change_scene_to_file("res://game/scenes/ui/title_screen.tscn")
 

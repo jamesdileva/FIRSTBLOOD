@@ -18,6 +18,8 @@ func _enter_tree() -> void:
 	# Sprint 44 (D-117/118): the session difficulty rides into the spawn —
 	# set BEFORE add_child so _ready applies the Proud multipliers.
 	spawned.set("proud", MatchSetup.proud)
+	# Sprint 46 (D-121): the survival wave escalation rides the same way.
+	spawned.set("wave_scale", MatchSetup.wave_scale())
 	add_child(spawned)
 	var spawn := get_node_or_null("BossSpawn")
 	if spawn != null:

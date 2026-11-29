@@ -19,6 +19,28 @@ static var proud := false
 ## (the progress display: N of M fights).
 static var rush := false
 static var rush_start := -1
+## Sprint 46 (D-121/122): the ENDLESS SURVIVAL experiment — wave N
+## (1-based) fights roster entry (N−1) % 10; every completed loop of ten
+## escalates the spawn's health and damage (never the telegraphs — the
+## waves stay readable). Armed by the title (S / Y), advanced by
+## MatchFlow's wave victory, cleared on the way to the title.
+static var survival := false
+static var wave_number := 0
+
+const WAVE_ESCALATION := 0.5
+
+## Sprint 46: the wave's roster entry (the roster wrap is the wave order).
+static func wave_entry() -> BossEntry:
+	var boss_roster := roster()
+	if boss_roster == null or boss_roster.entries.is_empty() or wave_number < 1:
+		return null
+	return boss_roster.entries[(wave_number - 1) % boss_roster.entries.size()]
+
+## Sprint 46: the wave's spawn escalation — 1 + 0.5 per completed loop.
+static func wave_scale() -> float:
+	if not survival or wave_number < 1:
+		return 1.0
+	return 1.0 + WAVE_ESCALATION * float((wave_number - 1) / 10)
 
 ## Sprint 45: the roster index of the currently selected boss (-1 if none).
 static func selected_index() -> int:

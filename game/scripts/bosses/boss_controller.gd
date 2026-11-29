@@ -37,6 +37,10 @@ const PROUD_DAMAGE_MULTIPLIER := 1.35
 const PROUD_SPEED_MULTIPLIER := 1.25
 const PROUD_TELEGRAPH_MULTIPLIER := 0.8
 const PROUD_COOLDOWN_MULTIPLIER := 0.8
+## Sprint 46 (D-121): the survival escalation — ≥1 multiplies the spawn's
+## health and the damage reads (never the telegraphs/cooldowns: the waves
+## stay readable). The arena sets it from MatchSetup.wave_scale().
+@export var wave_scale := 1.0
 @export var acceleration := 20.0
 @export var deceleration := 25.0
 @export var turn_speed := 8.0
@@ -126,8 +130,8 @@ func _ready() -> void:
 	if attacks.is_empty():
 		push_warning("BossController has no attacks — it will observe but never fight.")
 	_spawn_speed = movement_speed
-	if proud:
-		_apply_proud_multipliers()
+	if proud or not is_equal_approx(wave_scale, 1.0):
+		_apply_spawn_multipliers()
 	_build_telegraph_visuals()
 	_build_guard_visuals()
 	_build_stagger_visuals()
@@ -140,19 +144,23 @@ func _ready() -> void:
 	# resolved path, but an active GUARD negates/reduces before health.
 	_hurtbox.damaged.connect(_resolve_incoming_damage)
 
-## Sprint 44 (D-117/118): the PROUD multipliers — applied ONCE at the
-## _ready. Health and speed multiply directly; damage, telegraphs and
-## cooldowns multiply at their read sites through the helpers below, so
-## the shared attack resources stay pristine (D-117).
-func _apply_proud_multipliers() -> void:
-	_health.max_health *= PROUD_HEALTH_MULTIPLIER
+## Sprint 44 (D-117/118) + Sprint 46 (D-121): the spawn multipliers — the
+## PROUD mode and the survival escalation both apply ONCE at the _ready.
+## Health multiplies directly (proud ×1.25, wave ×scale); speed only
+## under proud; damage multiplies at the read sites through the helper.
+## Telegraphs and cooldowns NEVER scale with the wave — the waves stay
+## readable (the experiment's own contract). The shared attack resources
+## stay pristine (D-117).
+func _apply_spawn_multipliers() -> void:
+	_health.max_health *= (PROUD_HEALTH_MULTIPLIER if proud else 1.0) * wave_scale
 	_health.current_health = _health.max_health
-	movement_speed *= PROUD_SPEED_MULTIPLIER
+	if proud:
+		movement_speed *= PROUD_SPEED_MULTIPLIER
 
-## Sprint 44: the proud-scaled damage read — every boss damage source
+## Sprint 44/46: the scaled damage read — every boss damage source
 ## (payload, projectile, mirror, lightning) multiplies through here.
 func _proud_damage(amount: float) -> float:
-	return amount * (PROUD_DAMAGE_MULTIPLIER if proud else 1.0)
+	return amount * (PROUD_DAMAGE_MULTIPLIER if proud else 1.0) * wave_scale
 
 ## Sprint 44: the telegraph's multiplied duration — the Proud mode shortens
 ## the warnings (the behavior change is primary, D-118).

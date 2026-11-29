@@ -541,6 +541,28 @@ Inspector exports on the Player node — the worklog's D-NNN entries name them.
 - [ ] A normal fight (ENTER on the title) behaves exactly as before — its
       victory panel keeps the old text and A does nothing on it.
 
+### Endless Survival (Sprint 46 — EXPERIMENT: keep/revise/shelve by evidence)
+
+- [ ] The title screen shows the new line: **S / Y — SURVIVAL**.
+- [ ] Pressing **S (keyboard) or Y (gamepad)** on the title jumps STRAIGHT
+      into the arena at **wave 1** (no boss select — the New Gladiator).
+- [ ] Each wave is a normal boss fight in roster order; winning shows
+      **"WAVE N CLEARED — A — NEXT: <name>"**; A loads the next wave.
+- [ ] You are back at FULL health each wave; XP/level/gear carry over
+      (you should feel stronger each loop — the bosses do too).
+- [ ] **Wave 11 wraps back to the New Gladiator but ESCALATED**: ×1.5
+      health and damage (wave 21 would be ×2.0). Telegraphs and cooldowns
+      do NOT get faster — the waves stay readable.
+- [ ] Dying shows **"YOU DIED — SURVIVED N WAVES"** (your run's score):
+      **R** retries the CURRENT wave (the run continues), **T** quits to
+      the title (the mode clears).
+- [ ] PROUD composes — arm it via the select (ENTER → P → Esc) and wave 1
+      runs proud AND scaled when you loop.
+- [ ] The experiment questions (answer these in the playtest notes):
+      Does survival feel worth replaying on its own? Does the every-ten
+      escalation keep fights readable? Should waves heal you partially
+      instead of fully? Should death END the run (no retry) for stakes?
+
 ### Deliberately not visible yet (by design — don't report as bugs)
 
 - (Nothing — through Sprint 44 everything roadmap-listed so far has

@@ -21,6 +21,37 @@ The entry template is at the bottom of this file.
 
 **Verification (planned):** `survival_check.gd` — the real path: title → the survival press (S) → the arena spawns wave 1 directly (the select SKIPPED, the New Gladiator, scale 1.0); kill → "WAVE 1 CLEARED — A — NEXT: SPARRING GLADIATOR" with the save XP grown → A → a fresh SPARRING GLADIATOR at full health, the XP kept; the wrap + escalation fast-forward (wave_number = 10 → kill → "WAVE 10 CLEARED" → A → wave 11 = the New Gladiator again at max_health 150, scale 1.5); the death end: kill the player → "SURVIVED 10 WAVES" → R retries the wave (both sides restored, the mode intact) → kill the player → T → the title, the mode cleared; the composition: ENTER → the select → P → B → S → wave 1 runs PROUD (125 HP). Full sweep + gdUnit4 + frame-run.
 
+**Implemented:** *(2026-11-29)*
+
+- `match_setup.gd` — `MatchSetup.survival` + `wave_number` statics, `WAVE_ESCALATION` (0.5), `wave_entry()` (the roster wrap) and `wave_scale()` (1 + 0.5·loops; 1.0 outside survival).
+- `boss_controller.gd` — the `wave_scale` export (≥1) folding into the EXISTING spawn-multiplier path: `_apply_proud_multipliers` became `_apply_spawn_multipliers` (health ×(proud ×1.25)×wave_scale, speed only under proud); `_proud_damage` multiplies the wave scale; the telegraph/cooldown helpers deliberately untouched (D-121: the waves stay readable). Zero survival branches in the boss behavior — the mode composes, it does not rewrite (the sprint's own verification contract).
+- `arena.gd` — the spawn bridge carries `wave_scale` before `add_child`, alongside `proud`.
+- `title_screen.gd` + `title_screen.tscn` — the `survival` action (S / Y) → `start_survival()` spawns wave 1 directly (no pick — endless has no start choice); the mode starts route through a shared `_clear_modes()` so the three modes stay mutually exclusive; the title gained "S / Y — SURVIVAL" (the quit hint moved down).
+- `match_flow.gd` — the survival victory ("WAVE N CLEARED — A — NEXT: <name>" → `_advance_survival()` bumps the wave, wraps the roster, reloads the arena) and the survival defeat ("YOU DIED — SURVIVED N WAVES" — the run's only score, D-122); `to_title` clears both modes; the rush/normal panels keep their exact text.
+- `project.godot` — the `survival` action (S 83 + Y 3); smoke `REQUIRED_ACTIONS` += `survival`.
+- `tools/validation/survival_check.gd` — the six-phase check, now with a 240 s watchdog (a mid-run script error aborts the coroutine and the engine would idle forever — the watchdog fails fast instead).
+
+**Verification:**
+
+- [x] Survival check — **PASS** (two fix cycles, both in the CHECK: stale node handles across the wave transitions — the MatchFlow and the player Health node fetched in an earlier arena and referenced after the scene change freed them, the rush_check trap again; the watchdog harness lesson is new). All six phases: the real S press spawns wave 1 directly (the select skipped, 100 HP at scale 1.0); "WAVE 1 CLEARED / NEXT: SPARRING GLADIATOR" with the save XP grown; the chain keeps full health + XP; the wrap lands wave 11 at 150 max HP, scale 1.5, telegraphs UNSCALED (D-121 asserted); "SURVIVED 10 WAVES" → R retries the wave (both sides restored, the mode intact) → T clears the run; PROUD composes (a 125-HP proud wave 1)
+- [x] Stability — the survival check ×3 PASS after the fixes
+- [x] Full sweep — **all 44 validation checks PASS** (`playthrough_check` flaked once in-sweep and passed 3/3 solo — the known rare alignment-flake pattern, fourth sprint running)
+- [x] gdUnit4 — 24/24, exit 0
+- [x] Frame-run — 180 frames clean, exit 0
+- [ ] The experiment verdict itself — keep/revise/shelve by playtest evidence (playtesting.md's Survival section lists the exact questions to answer)
+
+Result: **PASS (automated)**.
+
+**Known limitations:**
+
+- The Hades's resurrection heals to a fixed 45 — under a scaled wave his post-resurrection strength lags proportionally (45/150 at wave 11). Left as-is deliberately (D-121: no boss-system rewrites); a fix would be a one-line scale fold-in if survival is kept.
+- Escalation is linear (+0.5/loop) with no cap — very deep runs will outpace any player build; tuning that is the keep/revise/shelve conversation, not pre-emptive work.
+- The run has no score persistence (the wave count lives only on the defeat panel) and no survival-end screen — both deliberately out (D-122).
+
+**Harness lessons (this sprint):**
+
+- The freed-handle trap now has THREE victims (hydra bind-order adjacency, the gladiator two-player leak, twice in survival_check): after EVERY scene change in a check, re-fetch flow, player, and health handles. The watchdog (a SceneTree timer that quits with a failure after a bound) turns the silent eternal hang into an actionable failure — worth copying into future arena-crossing checks.
+
 ---
 
 ## 047 · 2026-11-29 · Boss Rush (Sprint 45, Phase 18 — Experiments)
