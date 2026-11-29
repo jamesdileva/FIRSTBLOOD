@@ -603,6 +603,24 @@ Result: **PASS (automated)**.
 
 ---
 
+## 046 · 2026-11-21 · Advanced Difficulty (Sprint 44, Phase 17 — Critical / Proud)
+
+**Goal:** A harder mode based on changed behavior and timing — difficulty is meaningfully different, HP inflation is not the primary mechanic, existing bosses remain readable, optional halo/skull modifiers (roadmap Sprint 44).
+
+**Scope:** `MatchSetup.proud` (the session difficulty toggle, D-117's MatchSetup pattern); the BossController's **Proud multiplier exports** (the health ×1.25, the damage ×1.35, the speed ×1.25, the telegraphs ×0.8, the cooldowns ×0.8 — the behavior changes PRIMARY, the HP inflation modest) applied at the boss's `_ready` when the arena spawns the boss with `proud = true`; the reads multiply at the use sites (`_push_payload`'s damage, the telegraph helper, the cooldown writes) — the shared attack .tres resources are NEVER mutated (the D-079 lesson: the shared data must not be polluted); the **boss select's PROUD toggle** (the `proud_mode` input: P / RB) with a skull header on the select screen; the arena.gd bridges `boss.proud = MatchSetup.proud` at the spawn; new `difficulty_check.gd` (the proud multipliers, the normal unchanged, the real toggle path); TUNING.md; playtesting.md.
+**Non-goals:** per-boss difficulty tuning (the global multipliers first), a halo (easy) mode (the modifier structure supports it — a future tune), difficulty-specific attack sets, a difficulty select screen.
+
+**Decisions (planned):**
+
+- **D-117 (the multipliers apply at the use sites, never the shared data):** the boss's attack .tres resources are SHARED across the bosses (the D-079 lesson) — mutating them would pollute every future fight. The Proud multipliers apply at the READ sites: the `_push_payload`'s damage, the telegraph helper, the cooldown writes. The shared data stays pristine.
+- **D-118 (the behavior changes are primary, the HP inflation modest):** the health ×1.25 is the SMALLEST multiplier; the damage ×1.35, the speed ×1.25, the telegraphs ×0.8, and the cooldowns ×0.8 are the real difficulty — the fights get FASTER and HARDER-HITTING, not just longer.
+
+**Verification (planned):** `difficulty_check.gd` — the proud toggle via the REAL input (P on the select screen) → the arena spawns → the boss's stats multiplied (the health ×1.25, the payload damage ×1.35, the speed ×1.25); the telegraphs ×0.8 (the boss's telegraph helper); the toggle off → the boss's stats unchanged; the proud mode persists through the fight. Full sweep + gdUnit4 + frame-run.
+
+---
+
+---
+
 ---
 
 ---
