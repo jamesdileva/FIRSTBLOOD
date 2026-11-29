@@ -199,6 +199,16 @@ Lunge speeds: light 2.0, light_2 1.0.
 | [E] Payload scaling | ×alive/3 | Fewer heads, weaker bites — the head/state change affects combat |
 | [E] hydra_bite / hydra_double | 14 / 10 dmg | The bites fire from the body regardless of head state |
 
+## Hades — `game/scenes/bosses/hades.tscn` (Sprint 42)
+| Knob | Value | Effect |
+|---|---|---|
+| [E] `max_health` | 140 | The phases: 100→66% (phase 1), 66→33% (phase 2), 33%→resurrection (phase 3) |
+| [E] `movement_speed` | 2.8 m/s | ×1.3 in the phase 2, ×1.6 in the phase 3 |
+| [E] `phase2/3_threshold` | 66% / 33% | The phase polls (once each, never re-fire) |
+| [E] `resurrect_health` | 45 | The phase-3 pool after the resurrection |
+| [E] `resurrect_duration` | 1.5 s | The invulnerable standing sequence (the dark→red tint) |
+| [E] hades_claw / soul / burst | 14 melee / 12 bolt (3–9 m) / 18 HEAVY | The claw chips, the bolt pressures at range, the burst punishes |
+
 ## Hit feedback — `game/scripts/feedback/hit_feedback.gd` [C]
 | Knob | Value | Effect |
 |---|---|---|

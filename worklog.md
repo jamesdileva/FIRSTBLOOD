@@ -525,6 +525,39 @@ Result: **PASS (automated)**.
 
 **Verification (planned):** `hades_check.gd` — nine distinct roster entries; the real select path spawns HADES (140 HP, the phase 1); the phase 2 (the damage to ≤ 66% → the tint, the speed ×1.3); the phase 3 + the resurrection (the damage to ≤ 33% → the invulnerable standing sequence, the health 1 → 45, the phase 3, ONCE); a hit during the resurrection does nothing (the invulnerability); killing from the phase-3 pool → the natural DEFEAT (no soft-lock). Full sweep + gdUnit4 + frame-run.
 
+**Implemented:** *(2026-11-21)*
+
+- `hades.gd` (extends BossController) — the three-phase poll (the health fractions 66%/33%, D-116): each transition tints the body (purple → red), multiplies the movement (×1.3/×1.6), and clears the attack cooldowns; the **resurrection** (D-115): the phase-3 crossing drops the health to 1 via an honest `apply_damage` (the `died` never fires), a timed 1.5 s invulnerable standing sequence (the override's early return skips the super's dispatch — no attacks, no movement, no stagger), then `heal` restores the phase-3 pool (45) and the phase 3 begins — ONCE per fight (the poll gates on the phase); `is_invulnerable()` overrides for the hurtbox's `_is_immune` walk.
+- `hades.tscn` — the supernatural figure (a dark robe capsule, a horned head — primitives), 140 HP, 2.8 m/s, 3 attacks: the claw (14, melee), the soul-bolt (12, projectile, 3–9 m — the Medusa-spit pattern), the dark-burst (18, HEAVY); the roster entry 9 ("Three phases, a resurrection at death's door. Finish what you start.").
+- `hades_check.gd` (new): the phases, the resurrection's determinism, the invulnerability window, the no-soft-lock, the natural defeat; smoke list +2 paths.
+
+**Verification:**
+
+- [x] Headless import — PASS, exit 0
+- [x] Hades check — **PASS**: nine distinct entries; the real select path (eight rights → confirm) spawns HADES at 140 HP (the phase 1); the 64-percent damage triggered the phase 2 (the tint, the speed ×1.3 = 3.64); the 32-percent damage began the resurrection (the phase 3, the near-death health 1); a 30-damage hit during the invulnerable sequence did NOTHING; the sequence completed in its timed window (the health restored to 45, the phase-3 speed ×1.6 = 4.48); the resurrection fired ONCE (further damage never re-triggered); the 999 kill from the phase-3 pool → the natural DEFEAT → VICTORY (no soft-lock)
+- [x] The first runs' findings, all check-layer: the `arena` variable undeclared (the select path's capture), the duplicate `_spawn_speed` (the parent class already has it — the parse failure made the Hades a script-less CharacterBody3D, which explained EVERY downstream symptom: no phases, no invulnerability, the title missing), the GDScript format-spec bug (`"36% damage ... (phase %d)"` — the `% d` parsed as an unsupported format spec), and the await-after-every-wound rule (the phase poll lives in `_physics_process` — back-to-back `receive_damage` calls never let a tick run, so the phases could never fire). All fixed
+- [x] Full sweep — **all 35 validation checks PASS**
+- [x] gdUnit4 — 24/24
+- [x] Frame-run — clean boot
+- [ ] Hades *feel* (the phase transitions' readability, the resurrection's drama, the soul-bolt pressure) — a headline item for the next batch playtest
+
+Result: **PASS (automated)**.
+
+**Harness lessons (this sprint):**
+
+- **The parse failure's cascade is the diagnosis**: a script that fails to compile makes the node a script-less base class — EVERY downstream symptom (the missing exports, the missing methods, the wrong states) traces to ONE parse error. Check the parse FIRST (the import log's `Parse Error` lines), not the symptoms.
+- **`"...% damage ... %d"` — the `% d` is an unsupported format spec** (GDScript's % doesn't support the space flag): a percent sign in a failure message breaks the format op. Escape as `%%` or reword.
+- **The phase poll lives in `_physics_process` — the checks must await between damage events** or no tick runs and the poll never fires. The awaits-after-every-wound rule (the same as the hydra's bind-order lesson: the diagnostics caught it).
+- **The duplicate member declaration in an extending script**: grep the parent's members before adding (the BossController already had `_spawn_speed` from the lion's enrage).
+
+**Known limitations:**
+
+- The phases change the tint/speed/cadence, not the attack sets (a per-phase attack set is a future tune).
+- No actual minion spawns (a spawn system is its own sprint); the soul-bolt is the ranged pressure.
+- The resurrection's tint is a static color swap; the real resurrection VFX is art-pass work.
+
+---
+
 ---
 
 ---

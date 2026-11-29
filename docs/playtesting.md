@@ -456,6 +456,25 @@ Inspector exports on the Player node — the worklog's D-NNN entries name them.
       XP, and the victory all work like the other bosses.
 - [ ] The Hydra's stagger/breakout works (head hits build the stagger).
 
+### Hades (Sprint 42)
+
+- [ ] Ninth boss card: **HADES** — 140 HP across **three phases**, each
+      with its own tint and faster movement (×1.3, then ×1.6).
+- [ ] **Phase 2** (purple tint): his attack cooldowns reset — the cadence
+      picks up noticeably.
+- [ ] **Phase 3 + THE RESURRECTION**: drop him to ~33% and he collapses
+      to 1 HP — **invulnerable for 1.5 s** (a dark-then-red tint) — then
+      rises with a fresh 45-HP pool. **He cannot die before the
+      resurrection completes** — finish the job after he rises.
+- [ ] The resurrection fires **once** — further damage never re-triggers
+      it.
+- [ ] The **soul-bolt** pressures at range (3–9 m) — close in through
+      them like the Medusa's spit.
+- [ ] The dark-burst punishes point-blank (18, HEAVY).
+- [ ] Killing him after the resurrection → the normal defeat, XP, and
+      victory — no soft-locks anywhere in the sequence.
+- [ ] His stagger/breakout works like the other bosses.
+
 ### Deliberately not visible yet (by design — don't report as bugs)
 
 - (Nothing — through Sprint 23 every MVP system has shipped. Post-MVP
