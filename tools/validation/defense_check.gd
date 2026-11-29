@@ -55,7 +55,7 @@ func _run() -> void:
 
 	# --- 1. attack recovery -> dodge cancels; the chain resets. ---
 	await _tap_attack()
-	await _wait(16)  # swing recovery (active window ended at ~tick 13)
+	await _wait(20)  # dodge after the hit-stop freeze (the swing's hit at ~13 freezes both actors through ~17)
 	Input.action_press("dodge")
 	var cancelled := await _wait_for_state(player, player.State.DODGE, 5)
 	Input.action_release("dodge")
@@ -65,7 +65,7 @@ func _run() -> void:
 	await _place_player(player)
 	combo_ids.clear()
 	await _tap_attack()
-	await _wait(30)
+	await _wait(20)  # the block inside the recovery but after the hit-stop freeze (the dodge's proven timing)
 	if combo_ids.size() != 1 or combo_ids[0] != &"light_01":
 		failures.append("attack-recovery dodge did not reset the chain: %s" % combo_ids)
 	await _cooldown(player)
