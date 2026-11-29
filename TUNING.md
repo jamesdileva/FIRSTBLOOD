@@ -209,6 +209,15 @@ Lunge speeds: light 2.0, light_2 1.0.
 | [E] `resurrect_duration` | 1.5 s | The invulnerable standing sequence (the dark→red tint) |
 | [E] hades_claw / soul / burst | 14 melee / 12 bolt (3–9 m) / 18 HEAVY | The claw chips, the bolt pressures at range, the burst punishes |
 
+## Zeus — `game/scenes/bosses/zeus.tscn` (Sprint 43)
+| Knob | Value | Effect |
+|---|---|---|
+| [E] `max_health` | 125 | Keeps range; the claw/burst punish approach |
+| [E] `movement_speed` | 2.6 m/s | Ranged arena control |
+| [E] zeus_volley | 3 strikes × 12 dmg, zones r 1.2 m, telegraph 0.6 s, 3–12 m | The player's position + two perpendicular flanks — walk OUT of the marked zones |
+| [E] zeus_claw | 16 dmg, telegraph 0.4 s | Punishes approach |
+| [E] zeus_burst | 20 dmg HEAVY, telegraph 0.35 s | Punishes point-blank lingering |
+
 ## Hit feedback — `game/scripts/feedback/hit_feedback.gd` [C]
 | Knob | Value | Effect |
 |---|---|---|

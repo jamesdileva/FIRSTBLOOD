@@ -475,6 +475,22 @@ Inspector exports on the Player node — the worklog's D-NNN entries name them.
       victory — no soft-locks anywhere in the sequence.
 - [ ] His stagger/breakout works like the other bosses.
 
+### Zeus (Sprint 43)
+
+- [ ] Tenth boss card: **ZEUS** — 125 HP, a ranged arena-control fighter
+      that keeps its distance.
+- [ ] **Lightning volley**: three yellow ground markers spawn (your
+      position + two flanks) — after ~0.6 s, **bolts land on the marked
+      zones**. Walk OUT of the markers and the bolts hit nothing.
+- [ ] The volley's zones cover your position AND the flanks — the
+      counter-walk is **perpendicular to the boss-player line**, not
+      straight back.
+- [ ] **The storm-claw** punishes approach (16, melee).
+- [ ] **The static-burst** punishes point-blank lingering (20, HEAVY,
+      the shortest telegraph).
+- [ ] Killing him → the normal defeat, XP, and victory — no soft-locks.
+- [ ] His stagger/breakout works like the other bosses.
+
 ### Deliberately not visible yet (by design — don't report as bugs)
 
 - (Nothing — through Sprint 23 every MVP system has shipped. Post-MVP
